@@ -38,7 +38,9 @@ def build_news_panel() -> pd.DataFrame:
             .agg(n_news=("n_news", "sum"), n_unique=("n_unique", "sum"),
                  n_agg=("n_aggregator", "sum"))
             .reset_index())
-    pn["n_other"] = pn["n_unique"] - pn["n_agg"]
+    # n_agg counts raw aggregator articles, n_unique counts deduplicated titles,
+    # so the subtraction is only an upper bound on non-aggregator coverage
+    pn["n_other"] = (pn["n_unique"] - pn["n_agg"]).clip(lower=0)
     pn = pn.sort_values(["permno", "date"])
     pn["base60"] = pn.groupby("permno")["n_unique"].transform(
         lambda s: s.rolling(60, min_periods=10).mean())
