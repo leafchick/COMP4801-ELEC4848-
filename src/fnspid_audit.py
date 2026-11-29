@@ -11,15 +11,28 @@ Run: python -m src.fnspid_audit
 
 from __future__ import annotations
 
-import numpy as np
+from pathlib import Path
+
 import pandas as pd
 
-from .load_data import INTERIM, RAW
+from .load_data import INTERIM, RAW, ROOT
+
+PUBLISHED = ROOT / "data_published"
+
+
+def news_csv() -> Path:
+    """The aggregate ships in the repo when the raw dump is not available."""
+    for p in (RAW / "fnspid_daily_v2.csv", PUBLISHED / "fnspid_daily_v2.csv"):
+        if p.exists():
+            return p
+    raise FileNotFoundError(
+        "fnspid_daily_v2.csv not found: run `python -m src.fnspid_fetch` "
+        "or copy it from data_published/.")
 
 
 def corpus() -> dict:
     """Size, date coverage and duplication of the news corpus."""
-    d = pd.read_csv(RAW / "fnspid_daily_v2.csv", parse_dates=["date"])
+    d = pd.read_csv(news_csv(), parse_dates=["date"])
     return {
         "ticker_days": len(d),
         "tickers": d["symbol"].nunique(),
@@ -33,7 +46,7 @@ def corpus() -> dict:
 
 def composition() -> dict:
     """Who publishes the corpus: wire services, aggregators, everyone else."""
-    d = pd.read_csv(RAW / "fnspid_daily_v2.csv")
+    d = pd.read_csv(news_csv())
     total = d["n_news"].sum()
     return {
         "articles": int(total),
