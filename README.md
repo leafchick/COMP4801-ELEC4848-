@@ -53,6 +53,8 @@ python -m src.episodes       # 分段 + 写 CSV + 出预览图
 
 **没有**：`data/` 全部内容。原因有两个——体积，以及 CRSP 的许可只覆盖 HKU 订阅用户，不能随仓库分发。
 
+例外是 `data_published/`：只放为复现某个结论而必需的小体积派生数据（目前是 39.7 MB 的 FNSPID 日频聚合，让 `src.fnspid_audit.py` 在 fresh clone 上就能跑）。许可见该目录下的 README。
+
 所以新人 clone 下来之后，`data/` 是空的，必须自己准备。下面逐项说明。
 
 ### 数据获取
@@ -73,6 +75,8 @@ python -m src.episodes      # 分段 → data/interim/episodes.csv
 python -m src.models        # 形状分类（需要 episodes_labeled.csv）
 python -m src.returns       # CRSP 面板 + Model A–C + 行动窗口
 python -m src.news          # Model C vs D
+python -m src.fnspid_audit  # 复现新闻负结果（用 data_published/ 里的聚合，无需下载）
+python -m src.fnspid_fetch  # 从 5.7 GB 原始语料重建上面的聚合（约 30 分钟）
 ```
 
 ### 分支约定
